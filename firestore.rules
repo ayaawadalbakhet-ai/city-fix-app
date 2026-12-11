@@ -1,0 +1,170 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Check if the user is logged in.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Check if the user is an admin.
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.uid == '0bByKtX3RqTG0C8mF0JbPfaa6tC2';
+    }
+
+    // Validate report status.
+    function validStatus(status) {
+      return status in [
+        'Pending',
+        'In Progress',
+        'Resolved'
+      ];
+    }
+
+    // Validate report coordinates.
+    function validCoordinates(data) {
+      return (
+        data.latitude == null
+        && data.longitude == null
+      ) || (
+        data.latitude is number
+        && data.longitude is number
+        && data.latitude >= -90
+        && data.latitude <= 90
+        && data.longitude >= -180
+        && data.longitude <= 180
+      );
+    }
+
+    // Validate common report fields.
+    function validReport(data) {
+      return data.reportType is string
+        && data.reportType.size() > 0
+        && data.description is string
+        && data.description.size() > 0
+        && data.location is string
+        && data.location.size() > 0
+        && data.createdAt == request.time
+        && data.status == 'Pending'
+        && validCoordinates(data);
+    }
+
+    // Check that private and public data match.
+    function matchingReports(privateData, publicData) {
+      return privateData.reportType == publicData.reportType
+        && privateData.description == publicData.description
+        && privateData.location == publicData.location
+        && privateData.latitude == publicData.latitude
+        && privateData.longitude == publicData.longitude
+        && privateData.status == publicData.status
+        && privateData.createdAt == publicData.createdAt;
+    }
+
+    // Private reports.
+    match /reports/{reportId} {
+
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userEmail == request.auth.token.email
+        && request.resource.data.keys().hasAll([
+          'reportType',
+          'description',
+          'location',
+          'latitude',
+          'longitude',
+          'status',
+          'userId',
+          'userEmail',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'reportType',
+          'description',
+          'location',
+          'latitude',
+          'longitude',
+          'status',
+          'userId',
+          'userEmail',
+          'createdAt'
+        ])
+        && validReport(request.resource.data)
+        && existsAfter(
+          /databases/$(database)/documents/publicReports/$(reportId)
+        )
+        && matchingReports(
+          request.resource.data,
+          getAfter(
+            /databases/$(database)/documents/publicReports/$(reportId)
+          ).data
+        );
+
+      allow read: if isAdmin()
+        || (
+          isSignedIn()
+          && resource.data.userId == request.auth.uid
+        );
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['status'])
+        && validStatus(request.resource.data.status)
+        && getAfter(
+          /databases/$(database)/documents/publicReports/$(reportId)
+        ).data.status == request.resource.data.status;
+
+      allow delete: if false;
+    }
+
+    // Public reports.
+    match /publicReports/{reportId} {
+
+      allow read: if isSignedIn();
+
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasAll([
+          'reportType',
+          'description',
+          'location',
+          'latitude',
+          'longitude',
+          'status',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'reportType',
+          'description',
+          'location',
+          'latitude',
+          'longitude',
+          'status',
+          'createdAt'
+        ])
+        && validReport(request.resource.data)
+        && existsAfter(
+          /databases/$(database)/documents/reports/$(reportId)
+        )
+        && getAfter(
+          /databases/$(database)/documents/reports/$(reportId)
+        ).data.userId == request.auth.uid
+        && matchingReports(
+          getAfter(
+            /databases/$(database)/documents/reports/$(reportId)
+          ).data,
+          request.resource.data
+        );
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['status'])
+        && validStatus(request.resource.data.status)
+        && getAfter(
+          /databases/$(database)/documents/reports/$(reportId)
+        ).data.status == request.resource.data.status;
+
+      allow delete: if false;
+    }
+  }
+}

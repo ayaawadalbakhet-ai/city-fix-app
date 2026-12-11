@@ -1,0 +1,37 @@
+
+name: city_fix_app
+description: "A smart city reporting app for identifying, reporting, and tracking urban issues using Flutter and Firebase."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+
+  image_picker: ^1.2.4
+  geolocator: ^14.1.2
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  http: ^1.6.0
+  camera: ^0.12.0+2
+  fl_chart: ^1.2.0
+  firebase_core: ^5.0.0
+  firebase_auth: ^7.0.0
+  geocoder_pro: ^1.1.0
+  cloud_firestore: ^7.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/city_fix_logo.png

@@ -1,0 +1,28 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "city-fix-511817",
+          "appId": "1:509423398933:android:280abf64791ef710921e1c",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "city-fix-511817",
+          "configurations": {
+            "android": "1:509423398933:android:280abf64791ef710921e1c",
+            "ios": "1:509423398933:ios:264031101df5d263921e1c",
+            "macos": "1:509423398933:ios:264031101df5d263921e1c",
+            "web": "1:509423398933:web:756db7b5462144dc921e1c",
+            "windows": "1:509423398933:web:ec5860580f13191a921e1c"
+          }
+        }
+      }
+    }
+  }
+}

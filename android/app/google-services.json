@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "509423398933",
+    "project_id": "city-fix-511817",
+    "storage_bucket": "city-fix-511817.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:509423398933:android:280abf64791ef710921e1c",
+        "android_client_info": {
+          "package_name": "com.aya.city_fix_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBEaWRb03lutrPoXnHM7k7nfZqPTKlqaI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
